@@ -40,4 +40,4 @@ La validación contra el CCL de Bloomberg (Apéndice A del paper) usa datos con 
 
 ## Uso de IA
 
-El trabajo se hizo con la asistencia de Claude (Anthropic) para descargar y ordenar los datos, escribir y depurar el código, y revisar la redacción. Las decisiones de diseño e interpretación son del autor.
+El trabajo se hizo con la asistencia de Claude (Anthropic) para descargar y ordenar los datos, escribir y depurar el código. Las decisiones de diseño e interpretación son del autor.
