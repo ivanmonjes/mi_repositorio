@@ -1,0 +1,353 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{icomma}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\refname}{Referencias}
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\appendixname}{Apéndice}
+\newcommand{\nota}[1]{\par\vspace{2pt}{\footnotesize\setstretch{1}\noindent #1\par}}
+
+\onehalfspacing
+
+\title{¿Qué tipo de cambio miran los precios?\\
+\large Pass-through del dólar oficial y del contado con liquidación en Argentina, 2017--2026\thanks{Trabajo final de Macroeconomía III, Maestría en Economía (UCEMA), primavera 2026. Profesor: Guillermo Gallacher. \textit{Uso de IA}: utilicé Claude (Anthropic) como asistente de investigación para descargar y ordenar los datos de Yahoo Finance, INDEC y BCRA, escribir y depurar el código en R, armar las tablas y figuras, y dar formato al documento en \LaTeX.}}
+\author{Iván Maximiliano Monjes}
+\date{Diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent En este trabajo estimo cuánto de una depreciación del peso se traslada a los precios al consumidor en Argentina entre 2017 y 2026, distinguiendo entre el tipo de cambio oficial y el contado con liquidación (CCL), y entre cuatro regímenes cambiarios: sin cepo (2017--2019), cepo (2019--2023), crawl con dólar blend (2023--2025) y bandas cambiarias (desde abril de 2025). Para eso construyo un CCL diario a partir de tres ADRs argentinos y estimo regresiones de inflación mensual sobre la depreciación corriente y rezagada. Encuentro tres resultados preliminares. Primero, sin cepo el traspaso a tres meses es de alrededor de 0,11 y no importa qué tipo de cambio se use. Segundo, durante el cepo los precios no siguieron los movimientos mensuales del CCL: su traspaso es prácticamente nulo pese a que la brecha promedió 84\%. Sin embargo, el nivel de la brecha anticipa la inflación de los doce meses siguientes, lo que sugiere que el CCL reflejaba un desequilibrio que terminó trasladándose a precios por otra vía. Tercero, con el régimen de bandas el traspaso estimado es cercano a cero para ambos tipos de cambio. Los resultados son consistentes con la idea de que el traspaso depende del régimen y del entorno inflacionario, pero las muestras por régimen son cortas y la identificación es limitada.
+
+\medskip
+\noindent\textit{Palabras clave}: pass-through, tipo de cambio, CCL, cepo cambiario, inflación, Argentina.
+\end{abstract}
+
+\section{Introducción}
+
+En la Argentina, la pregunta de cuánto de una devaluación termina en los precios es una de las más repetidas en cualquier discusión de política económica. La respuesta habitual es que el traspaso es alto y rápido, en una economía con historia de alta inflación, contratos cortos y precios que se fijan mirando al dólar. Sin embargo, entre 2019 y 2025 esa pregunta tuvo una complicación adicional: con el cepo cambiario convivieron un tipo de cambio oficial administrado y un tipo de cambio financiero libre, el contado con liquidación (CCL), que llegó a duplicar al oficial. Esto abre una pregunta más específica, que es la que me propongo responder en este trabajo: \textit{¿qué tipo de cambio miran los precios al consumidor, y cómo cambió el traspaso entre regímenes cambiarios?}
+
+La motivación surge de los datos. La Figura~\ref{fig:motivacion} muestra la inflación mensual junto con la depreciación del oficial y del CCL. Entre 2017 y mediados de 2019 las tres series se mueven juntas: no había restricciones y el CCL era, en la práctica, el mismo precio que el oficial. A partir de septiembre de 2019 el CCL tiene saltos fuertes (2020, mediados de 2022, la previa electoral de 2023) que no parecen reflejarse en la inflación, mientras que el oficial se mueve suave y la inflación sube de a escalones. Con la devaluación de diciembre de 2023 la inflación reacciona con fuerza, y desde 2025 vuelve a bajar y las series de tipo de cambio vuelven a alinearse. En la previa de este trabajo la creencia que tenía era que, durante el cepo, el CCL funcionaba como el precio marginal del dólar y que, por lo tanto, buena parte de la formación de precios lo seguía. Los resultados que siguen matizan esa hipótesis.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{../output/figuras/f1_inflacion_depreciacion.pdf}
+\caption{Inflación mensual y depreciación del tipo de cambio oficial y del CCL}
+\label{fig:motivacion}
+\nota{Nota: promedios móviles de tres meses de las variaciones mensuales en logaritmos (×100). Las áreas sombreadas separan los cuatro regímenes cambiarios definidos en la Sección~\ref{sec:datos}. Fuente: elaboración propia en base a INDEC, BCRA y Yahoo Finance.}
+\end{figure}
+
+Para responder la pregunta estimo, para cada régimen, una regresión de la inflación mensual sobre la depreciación corriente y de los dos meses previos, controlando por la inflación del mes anterior, y comparo los resultados con el tipo de cambio oficial y con el CCL. El CCL lo construyo a partir de los precios diarios de tres acciones argentinas que cotizan en Buenos Aires y en Nueva York (Galicia, YPF y Pampa Energía), con la misma lógica de arbitraje que utilicé en \citet{monjes2025} y que \citet{gallacher2023} toman como el tipo de cambio de mercado de la Argentina durante el cepo.
+
+La respuesta preliminar tiene tres partes. Sin cepo, el traspaso a tres meses ronda 0,11 (0,25 en el largo plazo), en línea con lo que encuentra \citet{frank2024} para el período 2017--2023. Durante el cepo, el traspaso del CCL es prácticamente cero, y cuando oficial y CCL entran juntos en la regresión ninguno resulta significativo. Pero esto no quiere decir que el CCL haya sido irrelevante: el nivel de la brecha anticipa la inflación de los doce meses siguientes, aun controlando por la inflación pasada. Y en el régimen de bandas el traspaso es cercano a cero para ambos, algo consistente con la hipótesis de \citet{taylor2000} de que el traspaso cae cuando baja la inflación y su persistencia.
+
+La contribución es acotada. La literatura sobre pass-through en la Argentina y en la región es amplia \citep{aguirre2018,frank2024,vernelli2025}, pero suele trabajar con el tipo de cambio oficial. Lo que agrego es una comparación directa entre el oficial y un CCL construido con datos públicos y replicables, separada por régimen cambiario e incluyendo el período de bandas, que todavía tiene poca evidencia. Además, el resultado sobre la brecha conecta con \citet{gallacher2023}, que muestran que el tipo de cambio de mercado se relaciona con los pasivos del banco central, incluidos los remunerados, y que en 2018 el peso saltó hacia el valor que implicaban esos fundamentos. No busco estimar un efecto causal: como discuten \citet{garcia2020}, el traspaso que se mide en forma reducida depende del tipo de shock que mueve al tipo de cambio y de la política monetaria esperada, y eso aplica de lleno a este caso.
+
+El resto del trabajo se organiza así. La Sección~\ref{sec:datos} describe los datos y los regímenes. La Sección~\ref{sec:metodo} presenta la metodología. La Sección~\ref{sec:resultados} muestra los resultados, la Sección~\ref{sec:fallas} discute qué podría fallar en estas conclusiones y la Sección~\ref{sec:conclusion} concluye.
+
+\section{Datos y regímenes cambiarios}\label{sec:datos}
+
+Trabajo con frecuencia mensual entre enero de 2017 y octubre de 2026, lo que da 118 meses. Utilizo tres fuentes, todas públicas.
+
+\textbf{Precios.} El índice de precios al consumidor (IPC) del INDEC, base diciembre de 2016, para el total nacional. Además del nivel general uso las categorías que publica el INDEC (núcleo, regulados y estacionales) y la apertura entre bienes y servicios. Los datos se descargaron del archivo \texttt{serie\_ipc\_divisiones.csv} de la sección de precios del sitio del INDEC el 16 de noviembre de 2026 \citep{indec2026}.
+
+\textbf{Tipo de cambio oficial.} El tipo de cambio de referencia de la Comunicación A 3500 del BCRA, que es el mayorista que se usa para el comercio exterior. Se descargó en frecuencia diaria del archivo \texttt{com3500.xls} del BCRA \citep{bcra2026} y se promedió por mes.
+
+\textbf{Contado con liquidación.} El CCL es un tipo de cambio implícito que surge de comprar un activo en pesos en Buenos Aires y venderlo en dólares en el exterior. Lo calculo para cada día como
+\begin{equation}
+CCL_t = \frac{P^{ARS}_{t}\times F}{P^{USD}_{t}},
+\end{equation}
+donde $P^{ARS}$ es el precio de la acción en BYMA, $P^{USD}$ el precio del ADR en Nueva York y $F$ la cantidad de acciones locales que representa cada ADR (10 para Galicia, 10 para YPF y 25 para Pampa). Los precios de cierre se descargaron de Yahoo Finance \citep{yahoo2026}. Para reducir el ruido de un papel en particular tomo, para cada día, la mediana de los tres pares, descarto los días sin operaciones en alguna de las dos plazas y elimino los datos que se alejan más de 10\% de su mediana móvil de 11 días (entre 3 y 5 observaciones por par en toda la muestra). Los tres pares difieren entre sí en alrededor de 0,5\%, y el CCL mensual es el promedio de los días del mes. Como control, comparo mi serie con el índice de CCL de Bloomberg: la correlación entre las variaciones mensuales es 0,994, aunque el índice de Bloomberg presenta un sesgo de nivel de alrededor de 22\% en 2017--2019 que desaparece hacia 2026 (Apéndice~\ref{app:datos}).
+
+\textbf{Regímenes.} Divido la muestra en cuatro regímenes, de acuerdo con los cambios de reglas del mercado de cambios:
+\begin{itemize}\setlength\itemsep{0pt}
+\item \textit{Sin cepo} (enero de 2017 a agosto de 2019): libre acceso al mercado de cambios.
+\item \textit{Cepo} (septiembre de 2019 a noviembre de 2023): restricciones de acceso al mercado oficial y oficial administrado con un crawl.
+\item \textit{Crawl y blend} (diciembre de 2023 a marzo de 2025): devaluación del oficial en diciembre de 2023, crawl mensual de 2\% (luego 1\%) y liquidación de una parte de las exportaciones al CCL.
+\item \textit{Bandas} (abril de 2025 a octubre de 2026): salida del cepo para personas humanas y oficial flotando dentro de una banda.
+\end{itemize}
+
+La Tabla~\ref{tab:desc}, en el Apéndice~\ref{app:resultados}, resume cada régimen. El dato que más se destaca es la brecha: prácticamente nula sin cepo, de 84\% en promedio durante el cepo y de 5\% con bandas. También se ve que, durante el cepo, el CCL fue mucho más volátil que el oficial (desvío estándar mensual de 7,7 contra 3,0 puntos), lo cual me da la variación que necesito para separar el efecto de cada tipo de cambio.
+
+
+
+\section{Metodología}\label{sec:metodo}
+
+Sigo la especificación más común de la literatura empírica de traspaso, la de \citet{campa2005} con rezagos distribuidos del tipo de cambio, que ellos estiman para precios de importación y que aquí adapto a precios al consumidor y a frecuencia mensual. Para cada régimen $r$ y cada tipo de cambio $e\in\{\text{oficial},\, CCL\}$ estimo
+\begin{equation}\label{eq:pt}
+\pi_t = \alpha + \sum_{k=0}^{2}\beta_k\,\Delta e_{t-k} + \gamma\,\pi_{t-1} + \varepsilon_t,
+\end{equation}
+donde $\pi_t$ es la inflación mensual (100 veces la diferencia del logaritmo del IPC) y $\Delta e_t$ es la depreciación mensual del tipo de cambio, medida de la misma forma. El \textit{pass-through} de corto plazo, que acumula el efecto del mes corriente y de los dos siguientes, es $\sum_k \beta_k$. Como la inflación argentina tiene mucha inercia, incluyo $\pi_{t-1}$ y calculo también el traspaso de largo plazo, $\sum_k\beta_k/(1-\gamma)$, con sus errores por el método delta. Los errores estándar son de Newey-West con tres rezagos \citep{newey1987}, porque los residuos mensuales tienen autocorrelación.
+
+Para responder qué tipo de cambio miran los precios, además estimo una versión que incluye a los dos tipos de cambio en la misma regresión:
+\begin{equation}\label{eq:carrera}
+\pi_t = \alpha + \sum_{k=0}^{2}\beta_k\,\Delta e^{of}_{t-k} + \sum_{k=0}^{2}\delta_k\,\Delta e^{CCL}_{t-k} + \gamma\,\pi_{t-1} + \varepsilon_t .
+\end{equation}
+Sin cepo, oficial y CCL son casi idénticos y la ecuación~(\ref{eq:carrera}) no está identificada. En cambio, en el cepo la brecha se mueve mucho y permite comparar $\sum\beta_k$ con $\sum\delta_k$. Para ver la evolución del traspaso sin imponer las fechas de corte, estimo la ecuación~(\ref{eq:pt}) en ventanas móviles de 24 meses. Por último, como las ecuaciones anteriores están en diferencias y no pueden captar una relación de niveles, estimo para los meses del cepo
+\begin{equation}\label{eq:brecha}
+y_{t\rightarrow t+12} = a + b\,\ln(1+\text{brecha}_t) + c\,\pi_{t-12\rightarrow t} + u_t,
+\end{equation}
+donde $y_{t\rightarrow t+12}$ es la inflación o la depreciación del oficial acumulada en los doce meses siguientes y $\pi_{t-12\rightarrow t}$ la inflación de los doce meses previos. Como las ventanas se superponen, uso errores de Newey-West con doce rezagos.
+
+Conviene ser explícito sobre lo que estas regresiones pueden decir y lo que no. El coeficiente estimado es una correlación condicional, no un efecto causal: el tipo de cambio y los precios responden a shocks comunes (monetarios, fiscales, electorales), y durante el cepo el crawl del oficial se ajustaba en parte siguiendo a la inflación pasada, lo que introduce causalidad inversa. Por eso prefiero la especificación con $\pi_{t-1}$, que absorbe parte de esa indexación, y muestro la versión sin inercia como ejercicio de robustez.
+
+\section{Resultados}\label{sec:resultados}
+
+\subsection{Traspaso por régimen}
+
+La Figura~\ref{fig:pt} presenta el resultado central, y la Tabla~\ref{tab:pt} del Apéndice~\ref{app:resultados} reporta el detalle de corto y largo plazo. Sin cepo, el traspaso a tres meses es de 0,11 y el de largo plazo de 0,25, ambos significativos al 1\%, y los resultados son idénticos con el oficial o con el CCL, como era de esperar con una brecha nula. En otras palabras, una depreciación de 10\% se asociaba con algo más de un punto de inflación adicional en los tres meses siguientes y con unos 2,5 puntos en total. El orden de magnitud es comparable al 20--25\% que estima \citet{frank2024} para el oficial entre 2017 y 2023.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{../output/figuras/f2_pt_regimen.pdf}
+\caption{Pass-through a tres meses por régimen cambiario}\label{fig:pt}
+\nota{Nota: suma de los coeficientes $\beta_0+\beta_1+\beta_2$ de la ecuación~(\ref{eq:pt}) para el IPC nivel general. Las barras de error son intervalos de confianza de 95\% con errores de Newey-West. Fuente: elaboración propia.}
+\end{figure}
+
+Durante el cepo el cuadro cambia. El traspaso del CCL cae a 0,01, con un error estándar de 0,04, a pesar de que en ese período el CCL se depreció en promedio a un ritmo de 5,5\% mensual y con una volatilidad más de dos veces la del oficial. El del oficial es 0,15, pero se estima con poca precisión. Esto sugiere que, con el cepo vigente, las grandes oscilaciones del CCL no se trasladaron a los precios al consumidor. Una lectura posible es que una parte importante de las importaciones se seguía pagando al tipo de cambio oficial, aunque con restricciones de acceso, y que los saltos del CCL reflejaban más bien movimientos de cartera y de expectativas que costos efectivos de reposición.
+
+En el régimen de crawl y blend ambos traspasos son altos (0,22 para el oficial y 0,40 para el CCL), pero este resultado hay que leerlo con cuidado. Son 16 meses, y prácticamente toda la variación del oficial proviene de la devaluación de diciembre de 2023: después, el oficial se movió a un ritmo prefijado de 2\% mensual (1\% desde febrero de 2025), por lo que la regresión casi no tiene más información que ese evento. Por último, en el régimen de bandas el traspaso es cercano a cero para los dos tipos de cambio ($-0,06$ para el oficial y 0,05 para el CCL, ninguno significativo al 5\%). Los resultados para el IPC núcleo (panel B de la Tabla~\ref{tab:pt}) van en la misma dirección.
+
+
+
+\subsection{¿Oficial o CCL?}
+
+La Tabla~\ref{tab:carrera}, en el Apéndice~\ref{app:resultados}, incluye ambos tipos de cambio en la misma regresión. Durante el cepo, ninguno de los dos resulta significativo, y el coeficiente del CCL (0,05) es de alrededor de la mitad que el del oficial (0,09). Si junto el cepo con el período de crawl y blend, el oficial gana peso (0,13), aunque sin llegar a ser significativo, y el CCL queda en 0,05, significativo apenas al 10\%. En la muestra completa ambos tienen coeficientes chicos y parecidos. La conclusión que saco es negativa pero informativa: no encuentro evidencia de que los precios al consumidor hayan seguido al CCL durante el cepo. Si alguno de los dos tipos de cambio funcionó como referencia, los datos apuntan más bien al oficial, aunque con poca precisión.
+
+
+
+\subsection{La evolución del traspaso}
+
+La Figura~\ref{fig:movil}, en el Apéndice~\ref{app:resultados}, muestra el traspaso estimado en ventanas móviles de 24 meses, sin imponer las fechas de corte. En las ventanas que terminan antes del cepo ambos traspasos están entre 0,1 y 0,15, y a partir de 2020 se separan: el del CCL cae a cero y se mantiene ahí durante todo el cepo, y el del oficial sube, aunque con mucha incertidumbre, en las ventanas que terminan en 2022--2023. Las ventanas que incluyen la devaluación de diciembre de 2023 tienen traspasos cercanos a 0,2. En las ventanas que terminan en 2026, ya dominadas por el régimen de bandas, el traspaso del oficial cae por debajo de cero y el del CCL ronda 0,06. Este patrón es consistente con el argumento de \citet{taylor2000}, y con la evidencia de \citet{choudhri2006} para un panel de países: cuando la inflación baja y los shocks de costos se perciben como menos persistentes, las empresas trasladan menos a precios.
+
+
+
+\subsection{¿Y el nivel de la brecha?}
+
+\citet{gallacher2023} argumentan que el tipo de cambio de mercado refleja el balance del banco central (la base monetaria más los pasivos remunerados, en relación con las reservas) y que, cuando el tipo de cambio observado se aleja de ese valor, la corrección puede llegar de golpe, como en 2018. Si durante el cepo el CCL hacía ese trabajo, una brecha alta debería anticipar inflación futura, aunque no se vea en el traspaso mes a mes.
+
+La Tabla~\ref{tab:brecha} muestra que así es. Durante el cepo, una brecha 10 puntos logarítmicos más alta se asocia con 12,9 puntos más de inflación acumulada en los doce meses siguientes (columna 1). Al controlar por la inflación de los doce meses previos el efecto baja a 4,6 puntos, pero sigue siendo significativo al 5\% (columna 2). En cambio, una vez que se controla por la inflación pasada, la brecha no anticipa la depreciación del oficial (columna 4), que durante el cepo se ajustaba sobre todo según la inflación. En la ecuación~(\ref{eq:pt}), la brecha del mes anterior entra con un coeficiente de 0,02 (error estándar de 0,011), significativo apenas al 10\%. El episodio de diciembre de 2023 resume la idea: la brecha pasó de 148\% en noviembre a 52\% en diciembre, cuando el oficial saltó hacia el CCL, y ese mes registró la inflación más alta de la muestra.
+
+\begin{table}[H]
+\centering
+\caption{Nivel de la brecha e inflación y depreciación futuras (cepo)}\label{tab:brecha}
+\small
+\input{../output/tablas/t4_brecha.tex}
+\nota{Nota: ecuación~(\ref{eq:brecha}) estimada con los 51 meses del cepo; las ventanas de doce meses hacia adelante pueden entrar en el régimen de crawl y blend. Variables en puntos logarítmicos ×100. Errores estándar de Newey-West (12 rezagos) entre paréntesis. $^{***}$, $^{**}$ y $^{*}$: significativo al 1, 5 y 10\%. Fuente: elaboración propia.}
+\end{table}
+
+El resultado no depende de la corrección de diciembre de 2023: si excluyo las ventanas que la incluyen, el coeficiente de la columna 2 sube a 0,62 (error estándar de 0,06), y al sacar un año por vez se mueve entre 0,40 y 0,62, aunque pierde significancia cuando se excluye 2020 (Tabla~\ref{tab:brecharob}). Igual hay que tomarlo con cautela, porque con ventanas de doce meses superpuestas los 51 meses equivalen a pocas observaciones independientes. Con esa salvedad, la lectura que propongo es que el CCL no fue la referencia de precios mes a mes, pero sí una señal del desequilibrio que el oficial terminó corrigiendo.
+
+\subsection{Componentes y robustez}
+
+En el Apéndice~\ref{app:resultados} presento el traspaso del oficial por componente del IPC (Tabla~\ref{tab:comp}). Sin cepo el traspaso se concentra en los bienes (0,18) y es nulo en los servicios (0,02), lo que tiene sentido porque los bienes son, en su mayoría, transables. Durante el cepo y el crawl aparecen traspasos altos en regulados (0,26 y 0,37), que reflejan que los ajustes de tarifas acompañaron a las devaluaciones. Con bandas, ningún componente muestra un traspaso positivo y significativo.
+
+Esto también muestra qué tipo de cambio fija los precios de los transables: durante el cepo el traspaso del CCL a los bienes es de 0,03, contra 0,17 del oficial, consistente con que el comercio exterior se liquidaba al oficial. La excepción son los estacionales, donde el CCL traspasa 0,20, probablemente por el turismo. Sin cepo, el modelo base alcanza el 90\% de su traspaso de largo plazo en unos cuatro meses, y las proyecciones locales muestran que sigue acumulándose hasta los ocho meses, cuando llega a 0,68 en los bienes, sin acercarse a uno (Apéndice~\ref{app:transables}).
+
+Los ejercicios de robustez de la Tabla~\ref{tab:rob} (sin la inflación rezagada, con seis meses de rezagos y con el CCL de Bloomberg) no cambian las conclusiones sobre el CCL. Sin la inflación rezagada el traspaso del oficial en el cepo sube mucho, lo que atribuyo a la indexación del crawl (Sección~\ref{sec:fallas}), y los discuto en el Apéndice~\ref{app:resultados}.
+
+\section{Qué podría fallar}\label{sec:fallas}
+
+Como los resultados son preliminares, conviene ser explícito sobre dónde podrían no sostenerse con un trabajo más completo y sobre cómo lo vería.
+
+\begin{itemize}\setlength\itemsep{2pt}
+\item \textit{Endogeneidad: causalidad inversa y shocks comunes.} Estimo correlaciones condicionales, y la depreciación no es exógena a la inflación. Durante el cepo el oficial se ajustaba en parte según la inflación pasada, y el tipo de cambio y los precios responden a los mismos shocks monetarios y electorales. Si ese sesgo es importante, el traspaso del oficial en el cepo está sobreestimado (sin la inflación rezagada sube a 0,66). Para descartarlo hace falta identificar los shocks cambiarios, con un VAR estructural o con eventos acotados como los resultados electorales, en la línea de \citet{garcia2020}, que muestran que el traspaso depende del tipo de shock que mueve al tipo de cambio.
+\item \textit{Controles de precios y tarifas.} Durante el cepo hubo acuerdos y congelamientos de precios y tarifas atrasadas. Si eso frenó el traslado, el traspaso casi nulo del CCL reflejaría la política de precios y no la conducta de las empresas. El IPC núcleo da lo mismo, pero también incluye bienes con precios acordados: para separarlo harían falta precios por producto.
+\item \textit{Error de medición del CCL.} Los cierres de Buenos Aires y Nueva York no son simultáneos, y desde 2020 la operatoria del CCL tuvo restricciones (plazos mínimos de tenencia y límites cruzados con el mercado oficial). Es otra fuente de endogeneidad: un error de medición en la variable explicativa sesga el coeficiente hacia cero y podría explicar parte del resultado. La mediana de tres pares, el promedio mensual y la coincidencia con la serie de Bloomberg acotan el problema, pero no lo eliminan.
+\item \textit{Muestras cortas y cortes elegidos de antemano.} Los regímenes de crawl y blend y de bandas tienen 16 y 19 meses. El primero lo domina un único evento y el segundo coincide con una desinflación sin depreciaciones grandes, por lo que el traspaso bajo puede reflejar la ausencia de shocks más que un cambio de conducta. Con muestras de este tamaño los errores de Newey-West también pueden subestimar la incertidumbre, y un bootstrap por bloques sería la verificación natural.
+\item \textit{La brecha como predictor.} La relación entre la brecha y la inflación futura sobrevive a excluir diciembre de 2023 y a sacar cualquier año salvo 2020, pero descansa en pocas observaciones independientes. Además, la brecha puede estar captando otras variables, como el exceso de pesos o las expectativas de devaluación, más que un efecto propio.
+\item \textit{Diferencias y no niveles.} Las regresiones en diferencias no captan relaciones de largo plazo. Estimar en niveles con el tipo de cambio de conversión de \citet{gallacher2023}, con la base monetaria y los pasivos remunerados del BCRA sobre las reservas, permitiría testear si el oficial, el CCL y los precios cointegran con él, y podría cambiar la lectura del cepo.
+\end{itemize}
+
+\section{Conclusiones}\label{sec:conclusion}
+
+En este trabajo me propuse responder qué tipo de cambio miran los precios al consumidor en la Argentina y cómo cambió el traspaso entre regímenes cambiarios. La respuesta preliminar es que, sin restricciones cambiarias, el traspaso a tres meses ronda 0,11 y el de largo plazo 0,25; que durante el cepo los precios no siguieron al CCL a pesar de una brecha muy alta y volátil; y que con el régimen de bandas el traspaso estimado es cercano a cero. Contra lo que esperaba al empezar, el CCL no parece haber sido la referencia de la formación de precios mes a mes durante el cepo. Sin embargo, el nivel de la brecha anticipa la inflación de los doce meses siguientes, lo cual es consistente con la idea de \citet{gallacher2023} de que el tipo de cambio de mercado refleja un desequilibrio de stocks que tarde o temprano se corrige.
+
+Estos resultados tienen limitaciones importantes, que discuto en la Sección~\ref{sec:fallas}: no identifican efectos causales, los regímenes más recientes tienen pocos meses y la evidencia sobre la brecha descansa en pocas observaciones independientes. Para responder la pregunta de forma más completa harían falta, en primer lugar, precios a nivel de producto, que permitan separar bienes importados de no transables y ver a qué tipo de cambio reponían los importadores. En segundo lugar, una estrategia que identifique los shocks cambiarios, como un VAR estructural o eventos acotados. Y en tercer lugar, estimar en niveles con el tipo de cambio de conversión de \citet{gallacher2023}. Queda además como dirección futura ver, con más meses del régimen de bandas, si el traspaso bajo se sostiene ante una depreciación grande. 
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\small
+
+\bibitem[Aguirre y González Padilla(2018)]{aguirre2018}
+Aguirre, H. A. y González Padilla, H. G. (2018). Exchange rate pass-through, monetary policy and real shocks: an empirical evaluation. \textit{Anales de la LIII Reunión Anual de la Asociación Argentina de Economía Política}.
+
+\bibitem[BCRA(2026)]{bcra2026}
+Banco Central de la República Argentina (2026). Tipo de Cambio de Referencia, Comunicación A 3500 (mayorista), serie diaria. Archivo \texttt{com3500.xls}, \url{https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/com3500.xls}. Descargado el 16/11/2026.
+
+\bibitem[Campa y Goldberg(2005)]{campa2005}
+Campa, J. M. y Goldberg, L. S. (2005). Exchange rate pass-through into import prices. \textit{Review of Economics and Statistics}, 87(4), 679--690.
+
+\bibitem[Choudhri y Hakura(2006)]{choudhri2006}
+Choudhri, E. U. y Hakura, D. S. (2006). Exchange rate pass-through to domestic prices: does the inflationary environment matter? \textit{Journal of International Money and Finance}, 25(4), 614--639.
+
+\bibitem[Frank(2024)]{frank2024}
+Frank, L. (2024). Revisión del traslado a precios de la devaluación del tipo de cambio oficial durante el período 2017--2023 en Argentina. \textit{MPRA Paper} No. 121207.
+
+\bibitem[Gallacher et al.(2023)]{gallacher2023}
+Gallacher, G., Granados, C. y Mann, J. (2023). Exchange rate dynamics and the central bank's balance sheet. Documento de trabajo, versión del 22 de noviembre de 2023.
+
+\bibitem[García-Cicco y García-Schmidt(2020)]{garcia2020}
+García-Cicco, J. y García-Schmidt, M. (2020). Revisiting the exchange rate pass through: a general equilibrium perspective. \textit{Journal of International Economics}, 127, 103389.
+
+\bibitem[INDEC(2026)]{indec2026}
+Instituto Nacional de Estadística y Censos (2026). Índice de precios al consumidor, base diciembre 2016, series por divisiones, categorías y bienes y servicios. Archivo \texttt{serie\_ipc\_divisiones.csv}, \url{https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv}. Descargado el 16/11/2026.
+
+\bibitem[Monjes(2025)]{monjes2025}
+Monjes, I. M. (2025). ¿Qué nos dicen las betas sobre el mercado? El caso argentino del Merval. Trabajo Final de Graduación, Maestría en Finanzas, Universidad Torcuato Di Tella.
+
+\bibitem[Newey y West(1987)]{newey1987}
+Newey, W. K. y West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. \textit{Econometrica}, 55(3), 703--708.
+
+\bibitem[Taylor(2000)]{taylor2000}
+Taylor, J. B. (2000). Low inflation, pass-through, and the pricing power of firms. \textit{European Economic Review}, 44(7), 1389--1408.
+
+\bibitem[Vernelli(2025)]{vernelli2025}
+Vernelli, L. (2025). Devaluaciones en el siglo XXI: medición, determinantes y consecuencias de los niveles de pass-through. \textit{Anales de la Reunión Anual de la Asociación Argentina de Economía Política}.
+
+\bibitem[Yahoo Finance(2026)]{yahoo2026}
+Yahoo Finance (2026). Precios de cierre diarios de GGAL, GGAL.BA, YPF, YPFD.BA, PAM y PAMP.BA, 04/01/2016 a 16/11/2026. Endpoint \url{https://query1.finance.yahoo.com/v8/finance/chart/}. Descargado el 16/11/2026.
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\renewcommand{\thetable}{A\arabic{table}}
+\renewcommand{\thefigure}{A\arabic{figure}}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+
+\section{Apéndice: datos}\label{app:datos}
+
+\textbf{Construcción del CCL.} Los precios se descargaron del endpoint público de Yahoo Finance indicado en las referencias, en frecuencia diaria desde el 4 de enero de 2016. Los cierres de Yahoo están ajustados por splits, por lo que se usa el ratio vigente de cada ADR para toda la muestra. En el caso de YPF, la acción local tuvo un split de 10 a 1 en agosto de 2026, y por eso el ratio es 10. La Figura~\ref{fig:pares} muestra el CCL implícito de cada par: las tres series son prácticamente indistinguibles en escala logarítmica.
+
+\textbf{Validación contra Bloomberg.} Comparo mi CCL mensual con el índice de CCL de Bloomberg (\texttt{.AREQIMP}). La correlación entre las variaciones mensuales es 0,994 y el desvío estándar de la diferencia es de 0,76 puntos porcentuales. En niveles, el índice de Bloomberg está 22\% por encima de mi serie en 2017--2019, cuando no había cepo y el CCL debía coincidir con el oficial, y la diferencia se va cerrando hasta 0,4\% en 2026. Por eso uso mi serie como principal y la de Bloomberg sólo como robustez (Tabla~\ref{tab:rob}). Los datos de Bloomberg no se incluyen en el repositorio porque tienen licencia.
+
+\textbf{Brecha cambiaria.} La Figura~\ref{fig:brecha} muestra la brecha entre el CCL y el oficial que surge de mi serie.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{../output/figuras/control_ccl_por_par.png}
+\caption{CCL implícito por par ADR / acción local}\label{fig:pares}
+\nota{Fuente: elaboración propia en base a Yahoo Finance.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{../output/figuras/fa_brecha.pdf}
+\caption{Brecha entre el CCL y el tipo de cambio oficial}\label{fig:brecha}
+\nota{Fuente: elaboración propia en base a BCRA y Yahoo Finance.}
+\end{figure}
+
+\section{Apéndice: resultados adicionales}\label{app:resultados}
+
+\begin{table}[H]
+\centering
+\caption{Estadística descriptiva por régimen cambiario}\label{tab:desc}
+\small
+\input{../output/tablas/t1_descriptiva.tex}
+\nota{Nota: promedios de las variaciones mensuales en logaritmos (×100). La brecha es el cociente CCL/oficial menos uno. Fuente: elaboración propia en base a INDEC, BCRA y Yahoo Finance.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Pass-through de corto y largo plazo por régimen}\label{tab:pt}
+\small
+\input{../output/tablas/t2_pt_regimen.tex}
+\nota{Nota: corto plazo = $\sum_{k=0}^{2}\beta_k$; largo plazo = $\sum_k\beta_k/(1-\gamma)$ en la ecuación~(\ref{eq:pt}). Errores estándar de Newey-West (3 rezagos) entre paréntesis; método delta para el largo plazo. $^{***}$, $^{**}$ y $^{*}$: significativo al 1, 5 y 10\%. Fuente: elaboración propia.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{../output/figuras/f3_pt_movil.pdf}
+\caption{Pass-through a tres meses en ventanas móviles de 24 meses}\label{fig:movil}
+\nota{Nota: suma de $\beta_0+\beta_1+\beta_2$ de la ecuación~(\ref{eq:pt}) estimada en cada ventana; las bandas son intervalos de 95\%. Las líneas punteadas marcan el inicio de cada régimen. Fuente: elaboración propia.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Oficial y CCL en la misma regresión}\label{tab:carrera}
+\small
+\input{../output/tablas/t3_oficial_vs_ccl.tex}
+\nota{Nota: suma de los coeficientes del oficial y del CCL en la ecuación~(\ref{eq:carrera}), que incluye la inflación rezagada. Errores estándar de Newey-West (3 rezagos) entre paréntesis. $^{***}$, $^{**}$ y $^{*}$: significativo al 1, 5 y 10\%. Fuente: elaboración propia.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Pass-through del oficial a tres meses por componente del IPC}\label{tab:comp}
+\small
+\input{../output/tablas/ta1_componentes.tex}
+\nota{Nota: suma de $\beta_0+\beta_1+\beta_2$ de la ecuación~(\ref{eq:pt}) con la inflación de cada componente como variable dependiente. Errores estándar de Newey-West (3 rezagos) entre paréntesis. $^{***}$, $^{**}$ y $^{*}$: significativo al 1, 5 y 10\%. Fuente: elaboración propia en base a INDEC y BCRA.}
+\end{table}
+
+La Tabla~\ref{tab:rob} muestra tres ejercicios de robustez. Si se quita la inflación rezagada, el traspaso del oficial durante el cepo sube a 0,66, mientras que el del CCL queda en 0,15 y no es significativo. Ese salto del oficial es justamente lo que esperaría si el crawl se ajustaba en función de la inflación pasada, y por eso no lo interpreto como traspaso. Con seis meses de rezagos los traspasos sin cepo suben a 0,20, el del oficial durante el cepo pasa a 0,27 y es significativo, y el del CCL sigue siendo no significativo, lo que refuerza la lectura de que, si alguno fue la referencia, fue el oficial. Con el CCL de Bloomberg en lugar del mío, los resultados son prácticamente los mismos. El régimen de crawl y blend no admite seis rezagos con 16 observaciones.
+
+\begin{table}[H]
+\centering
+\caption{Robustez del pass-through a tres meses (IPC nivel general)}\label{tab:rob}
+\small
+\input{../output/tablas/ta2_robustez.tex}
+\nota{Nota: ``Sin inercia'' excluye $\pi_{t-1}$ de la ecuación~(\ref{eq:pt}). ``6 meses de rezagos'' acumula $\beta_0$ a $\beta_5$; no se estima para crawl y blend por falta de observaciones. ``CCL de Bloomberg'' reemplaza mi CCL por el índice \texttt{.AREQIMP}. Errores estándar de Newey-West (3 rezagos) entre paréntesis. $^{***}$, $^{**}$ y $^{*}$: significativo al 1, 5 y 10\%. Fuente: elaboración propia.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Robustez de la relación entre la brecha y la inflación futura}\label{tab:brecharob}
+\small
+\input{../output/tablas/ta3_brecha_robustez.tex}
+\nota{Nota: coeficiente de la brecha en la columna 2 de la Tabla~\ref{tab:brecha} (controlando por la inflación de los doce meses previos) en distintas submuestras del cepo. ``Sin ventanas que incluyen dic-2023'' usa los meses hasta noviembre de 2022, cuyas ventanas de doce meses terminan antes de la devaluación. Errores estándar de Newey-West (12 rezagos) entre paréntesis. $^{***}$, $^{**}$ y $^{*}$: significativo al 1, 5 y 10\%. Fuente: elaboración propia.}
+\end{table}
+
+\section{Apéndice: transables y horizonte del traspaso}\label{app:transables}
+
+\textbf{Transables.} La Tabla~\ref{tab:cepocomp} estima, para los meses del cepo, el traspaso del oficial y del CCL a cada componente del IPC, primero por separado y después con los dos tipos de cambio en la misma regresión. Uso los bienes como aproximación a los transables y los servicios como aproximación a los no transables.
+
+\begin{table}[H]
+\centering
+\caption{Cepo: traspaso a tres meses del oficial y del CCL por componente del IPC}\label{tab:cepocomp}
+\small
+\input{../output/tablas/ta5_cepo_componentes.tex}
+\nota{Nota: suma de los coeficientes de la depreciación corriente y de los dos meses previos, con la inflación rezagada de cada componente como control. Errores estándar de Newey-West (3 rezagos) entre paréntesis. $^{***}$, $^{**}$ y $^{*}$: significativo al 1, 5 y 10\%. Fuente: elaboración propia en base a INDEC, BCRA y Yahoo Finance.}
+\end{table}
+
+\textbf{Horizonte.} Para ver en cuántos meses se completa el traspaso uso dos métodos. El primero son los multiplicadores dinámicos que implica la ecuación~(\ref{eq:pt}): el traspaso acumulado converge al de largo plazo a la velocidad que fija la inercia, y reporto en qué mes se alcanza el 90\% de ese valor. El segundo, más flexible, son proyecciones locales: para cada horizonte $h$ regreso la inflación acumulada entre $t$ y $t+h$ sobre la depreciación de $t$, con los mismos controles, y la divido por la respuesta de la depreciación acumulada en ese horizonte, que es la forma habitual de medir el traspaso cuando una depreciación viene seguida de otras. Uso solo ventanas que terminan dentro del mismo régimen y llego hasta ocho meses, porque más allá quedan muy pocas observaciones sin cepo (24 a los ocho meses).
+
+Sin cepo, los multiplicadores de la ecuación base alcanzan el 90\% del largo plazo en unos cuatro meses, mientras que las proyecciones locales siguen subiendo hasta los ocho meses (0,43 en el nivel general), por lo que el modelo base probablemente subestima la duración del traspaso. El de los bienes es más alto y más rápido que el de los servicios, que es prácticamente nulo en los primeros meses (Figura~\ref{fig:horizonte}). Durante el cepo, el largo plazo del oficial supera a uno y tarda más de un año en alcanzarse, pero ese resultado refleja la alta inercia y que el crawl se ajustaba según la inflación pasada, por lo que no lo interpreto como traspaso.
+
+\begin{table}[H]
+\centering
+\caption{Traspaso acumulado por horizonte}\label{tab:horizonte}
+\small
+\input{../output/tablas/ta6_horizonte.tex}
+\nota{Nota: ARDL = multiplicadores dinámicos implícitos en la ecuación~(\ref{eq:pt}). Proyecciones locales = respuesta de la inflación acumulada sobre respuesta de la depreciación acumulada, con ventanas dentro de cada régimen. Fuente: elaboración propia.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{../output/figuras/fa_horizonte.pdf}
+\caption{Traspaso acumulado del tipo de cambio oficial sin cepo (2017--2019)}\label{fig:horizonte}
+\nota{Nota: líneas sólidas, multiplicadores dinámicos de la ecuación base; líneas punteadas, proyecciones locales. La línea punteada gris en 1 marca un traspaso completo. Fuente: elaboración propia.}
+\end{figure}
+
+\section{Apéndice: replicación}\label{app:replicacion}
+
+El código en R y los datos públicos están en el repositorio de GitHub del trabajo (\url{https://github.com/ivanmonjes/mi_repositorio}). El archivo \texttt{code/00\_run\_all.R} corre, en orden, \texttt{01\_ccl\_yahoo.R} (construcción del CCL), \texttt{02\_ipc\_tc.R} (base mensual) y \texttt{03\_estimacion.R} (tablas y figuras). Los datos crudos están en \texttt{data/raw} con la fecha de descarga, y \texttt{01\_ccl\_yahoo.R} incluye una función para volver a bajar los precios de Yahoo.
+
+\end{document}

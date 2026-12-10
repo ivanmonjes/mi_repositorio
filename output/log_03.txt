@@ -1,0 +1,114 @@
+
+Tabla 1
+        regimen   desde   hasta  n infl dep_of dep_ccl brecha sd_of sd_ccl
+1      Sin cepo 01/2017 08/2019 32 2.73   3.76    3.79  0.258  6.65   6.89
+2          Cepo 09/2019 11/2023 51 4.83   3.73    5.49 83.776  3.03   7.73
+3 Crawl y blend 12/2023 03/2025 16 6.80   6.91    2.28 29.348 15.11   8.07
+4        Bandas 04/2025 10/2026 19 2.24   1.87    1.33  4.931  2.47   3.46
+
+Tabla 2
+         regimen         y         x  n     sr se_sr     lr se_lr inercia    r2
+1       Sin cepo     pi_ng d_oficial 31  0.112 0.036  0.247 0.084   0.548 0.638
+2       Sin cepo     pi_ng     d_ccl 31  0.110 0.035  0.243 0.085   0.549 0.637
+3       Sin cepo pi_nucleo d_oficial 31  0.118 0.038  0.380 0.102   0.688 0.805
+4       Sin cepo pi_nucleo     d_ccl 31  0.120 0.039  0.374 0.097   0.679 0.798
+5           Cepo     pi_ng d_oficial 51  0.146 0.092  1.357 1.165   0.892 0.775
+6           Cepo     pi_ng     d_ccl 51  0.012 0.042  0.099 0.342   0.881 0.671
+7           Cepo pi_nucleo d_oficial 51  0.160 0.104  1.752 2.163   0.909 0.784
+8           Cepo pi_nucleo     d_ccl 51  0.011 0.047  0.087 0.371   0.876 0.662
+9  Crawl y blend     pi_ng d_oficial 16  0.218 0.056  0.593 0.023   0.633 0.981
+10 Crawl y blend     pi_ng     d_ccl 16  0.402 0.121  1.282 0.334   0.687 0.919
+11 Crawl y blend pi_nucleo d_oficial 16  0.272 0.035  0.584 0.012   0.533 0.994
+12 Crawl y blend pi_nucleo     d_ccl 16  0.433 0.171  1.172 0.350   0.630 0.870
+13        Bandas     pi_ng d_oficial 19 -0.056 0.034 -0.101 0.059   0.451 0.598
+14        Bandas     pi_ng     d_ccl 19  0.053 0.038  0.214 0.210   0.753 0.494
+15        Bandas pi_nucleo d_oficial 19  0.008 0.034  0.029 0.132   0.724 0.630
+16        Bandas pi_nucleo     d_ccl 19  0.067 0.043  0.337 0.400   0.800 0.630
+
+Tabla 3
+    n    of se_of    cc se_cc    r2              muestra
+1  51 0.095 0.108 0.047 0.041 0.789                 Cepo
+2  16 0.244 0.030 0.121 0.029 0.992        Crawl y blend
+3  67 0.126 0.077 0.048 0.028 0.907 Cepo + crawl y blend
+4 117 0.067 0.037 0.049 0.025 0.889     Muestra completa
+
+Tabla 4 (brecha)
+  col b_brecha se_brecha b_pas se_pas  n    r2
+1   1    1.291     0.242    NA     NA 51 0.429
+2   2    0.460     0.216  1.48  0.259 51 0.817
+3   3    1.292     0.360    NA     NA 51 0.296
+4   4    0.165     0.194  2.00  0.327 51 0.788
+       b    se  n
+1 0.0198 0.011 51
+                             muestra  n     b     se
+1    Cepo completo (Tabla 4, col. 2) 51 0.460 0.2163
+2 Sin ventanas que incluyen dic-2023 39 0.624 0.0579
+3                           Sin 2020 39 0.399 0.2916
+4                           Sin 2021 39 0.455 0.2272
+5                           Sin 2022 39 0.475 0.2026
+6                           Sin 2023 40 0.618 0.0727
+
+Componentes
+         regimen             y     sr se_sr
+1       Sin cepo     pi_nucleo  0.118 0.038
+2       Sin cepo  pi_regulados  0.099 0.076
+3       Sin cepo pi_estacional  0.148 0.050
+4       Sin cepo     pi_bienes  0.181 0.060
+5       Sin cepo  pi_servicios  0.019 0.048
+6           Cepo     pi_nucleo  0.160 0.104
+7           Cepo  pi_regulados  0.259 0.116
+8           Cepo pi_estacional  0.383 0.109
+9           Cepo     pi_bienes  0.171 0.113
+10          Cepo  pi_servicios  0.191 0.077
+11 Crawl y blend     pi_nucleo  0.272 0.035
+12 Crawl y blend  pi_regulados  0.368 0.112
+13 Crawl y blend pi_estacional  0.108 0.069
+14 Crawl y blend     pi_bienes  0.238 0.047
+15 Crawl y blend  pi_servicios  0.247 0.070
+16        Bandas     pi_nucleo  0.008 0.034
+17        Bandas  pi_regulados -0.148 0.101
+18        Bandas pi_estacional -0.029 0.185
+19        Bandas     pi_bienes -0.047 0.051
+20        Bandas  pi_servicios -0.074 0.041
+
+Robustez
+         regimen     sr se_sr                       espec         x
+1       Sin cepo  0.112 0.036 Base (3 meses, con inercia) d_oficial
+2           Cepo  0.146 0.092 Base (3 meses, con inercia) d_oficial
+3  Crawl y blend  0.218 0.056 Base (3 meses, con inercia) d_oficial
+4         Bandas -0.056 0.034 Base (3 meses, con inercia) d_oficial
+5       Sin cepo  0.214 0.052                 Sin inercia d_oficial
+6           Cepo  0.657 0.114                 Sin inercia d_oficial
+7  Crawl y blend  0.581 0.032                 Sin inercia d_oficial
+8         Bandas -0.135 0.040                 Sin inercia d_oficial
+9       Sin cepo  0.198 0.083          6 meses de rezagos d_oficial
+10          Cepo  0.274 0.103          6 meses de rezagos d_oficial
+11        Bandas  0.000 0.035          6 meses de rezagos d_oficial
+12      Sin cepo  0.110 0.035 Base (3 meses, con inercia)     d_ccl
+13          Cepo  0.012 0.042 Base (3 meses, con inercia)     d_ccl
+14 Crawl y blend  0.402 0.121 Base (3 meses, con inercia)     d_ccl
+15        Bandas  0.053 0.038 Base (3 meses, con inercia)     d_ccl
+16      Sin cepo  0.211 0.051                 Sin inercia     d_ccl
+17          Cepo  0.155 0.106                 Sin inercia     d_ccl
+18 Crawl y blend  0.889 0.296                 Sin inercia     d_ccl
+19        Bandas -0.040 0.056                 Sin inercia     d_ccl
+20      Sin cepo  0.197 0.085          6 meses de rezagos     d_ccl
+21          Cepo  0.085 0.080          6 meses de rezagos     d_ccl
+22        Bandas  0.032 0.043          6 meses de rezagos     d_ccl
+23      Sin cepo  0.110 0.036            CCL de Bloomberg     d_ccl
+24          Cepo  0.010 0.042            CCL de Bloomberg     d_ccl
+25 Crawl y blend  0.436 0.136            CCL de Bloomberg     d_ccl
+26        Bandas  0.051 0.039            CCL de Bloomberg     d_ccl
+# A tibble: 1 × 2
+    cor sd_dif
+  <dbl>  <dbl>
+1 0.994  0.756
+
+Movil: ultimos valores
+         mes       x          sr      se_sr
+1 2026-08-01     CCL  0.06129751 0.04374326
+2 2026-09-01     CCL  0.06248757 0.04231189
+3 2026-10-01     CCL  0.05962819 0.04589256
+4 2026-08-01 Oficial -0.06374228 0.03825286
+5 2026-09-01 Oficial -0.07153020 0.03615565
+6 2026-10-01 Oficial -0.06477625 0.03432208
